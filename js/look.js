@@ -10,6 +10,14 @@ let select = document.querySelector("#foodsSelect")
 let countInput = document.querySelector("#foodsCount")
 
 let user = null
+let allFoods = []
+
+// Rasm manzilini to'g'rilab beruvchi yordamchi funksiya
+function getFoodImgUrl(img) {
+    if (!img) return ""
+    if (img.startsWith("http")) return img
+    return "https://look-1-hm89.onrender.com" + (img.startsWith("/") ? img : "/" + img)
+}
 
 async function renderUsers() {
     let res = await axios.get("https://look-1-hm89.onrender.com/users")
@@ -50,9 +58,10 @@ userForm.onsubmit = async (e) => {
 
 async function renderFoods() {
     let res = await axios.get("https://look-1-hm89.onrender.com/foods")
+    allFoods = res.data.data
     select.innerHTML = ""
 
-    for (const f of res.data.data) {
+    for (const f of allFoods) {
         select.innerHTML += `<option value="${f.foodId}">${f.food_name}</option>`
     }
 }
@@ -61,14 +70,29 @@ foodForm.onsubmit = async (e) => {
     e.preventDefault()
     if (!user) return alert("Avval mijozni tanlang!")
 
+    let foodId = Number(select.value)
+    let count = Number(countInput.value)
+
     await axios.post("https://look-1-hm89.onrender.com/orders", {
         userId: user.userId,
-        foodId: Number(select.value),
-        count: Number(countInput.value)
+        foodId: foodId,
+        count: count
     })
 
+    let food = allFoods.find(f => Number(f.foodId) === foodId)
+    if (food) {
+        orderList.innerHTML += `
+            <li class="order-item">
+                <img src="${getFoodImgUrl(food.food_img)}" alt="${food.food_name}">
+                <div>
+                    <span class="order-name">${food.food_name}</span>
+                    <span class="order-count">${count}</span>
+                </div>
+            </li>
+        `
+    }
+
     foodForm.reset()
-    renderOrders()
 }
 
 async function renderOrders() {
@@ -81,7 +105,7 @@ async function renderOrders() {
 
         orderList.innerHTML += `
             <li class="order-item">
-                <img src="https://look-1-hm89.onrender.com${food.food_img}" alt="${food.food_name}">
+                <img src="${getFoodImgUrl(food.food_img)}" alt="${food.food_name}">
                 <div>
                     <span class="order-name">${food.food_name}</span>
                     <span class="order-count">${o.count}</span>
