@@ -12,7 +12,6 @@ let countInput = document.querySelector("#foodsCount")
 let user = null
 let allFoods = []
 
-// Rasm manzilini to'g'rilab beruvchi yordamchi funksiya
 function getFoodImgUrl(img) {
     if (!img) return ""
     if (img.startsWith("http")) return img
